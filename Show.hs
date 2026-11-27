@@ -1,14 +1,66 @@
 module Show where
 import Game
-import Text.Read1
+import Text.Read
+import Data.List
+import Control.Exception (try, IOException)
 
-
-readGame :: String -> Game
-readGame s =
+readGame :: String -> Either String Game
+readGame s = 
     case lines s of
-        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
-        _ -> error "[incoherent screaming]"
-    
+        [lineStr, css, cps, mps, szs] -> do
+            lines <- field "lines" lineStr
+            claimedSquares <- field "claimed squares" css
+            currentPlayer <- field "current player" cps
+            maxPlayers <- field "number of players" mps
+            size <- field "board size" szs
+            validGame (lines, claimedSquares, currentPlayer, maxPlayers, size)
+        other -> Left ("Expected 5 lines, got " ++ show (length other))
+    where 
+        field name string = maybe (Left (" Failed to read " ++ name)) Right (readMaybe string)
+
+validGame :: Game -> Either String Game
+validGame g@(lines, claimedSquares, currentPlayer, maxPlayers, size)
+    | size <= 0 = Left "Board size must be a positive integer"
+    | maxPlayers <= 1 = Left " A game must have at least two players"
+    | currentPlayer < 1 || currentPlayer > maxPlayers = Left "Current player must be between 1 and the number of players"
+    | not (all (bounded size) lines) = Left "Some lines are out of bounds"
+    | length (nub lines) /= length lines = Left "Some lines are repeated"
+    | any badSq claimedSquares = Left "Some claimed squares are not valid"
+    | otherwise = Right g
+    where 
+        badSq ((x,y), player) = x < 0 || x >= size || y < 0 || y >= size || player < 1 || player > maxPlayers
+
+
+--readGame :: String -> Game
+--readGame s =
+--    case lines s of
+--        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
+--        _ -> error "[incoherent screaming]"
+
+showGame :: Game -> String
+showGame (lines, claimedSqs, currentPlayer, maxP, size) = 
+  intercalate "\n" [show lines, show claimedSqs, show currentPlayer, show maxP, show size]
+
+--gtyay :: Game
+--gtyay = ([((0,1),East),((0,0),South),((1,0),South)],[],1,2,2)
+--writeGame gtyay "testyay.txt"
+
+writeGame :: Game -> FilePath -> IO (Either String ())
+writeGame g fp = do
+    result <- try (writeFile fp (showGame g)) :: IO (Either IOException ())
+    return (either (Left . show) Right result)
+
+loadGame :: FilePath -> IO (Either String Game)
+loadGame fp = do
+    result <- try (readFile fp) :: IO (Either IOException String)
+    return (either (Left . show) readGame result)
+
+--writeGame g fp = writeFile fp (showGame g)
+
+--loadGame :: FilePath -> IO Game
+--loadGame ft = do
+--    content <- readFile ft
+--    return $ readGame content
 
 
 --a is for a finished game
