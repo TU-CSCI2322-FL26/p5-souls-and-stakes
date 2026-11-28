@@ -18,7 +18,7 @@ type Line = (Corner, Direction)
 data Direction = East | South deriving (Read, Show, Eq)
 --refractor player to account for this
 -- data PlayerState = Winner | Tied | Ongoing deriving (Read, Show, Eq)
-data Winner = Ongoing | Tied | Won Player deriving (Read, Show, Eq)
+data Winner = Tied | Won Player deriving (Read, Show, Eq)
 
 -- example game start for testing
 exGameStart, exFillSquareGame :: Game
@@ -32,12 +32,36 @@ squareOfLines, notSquare :: [Line]
 squareOfLines = [((0,1),East),((0,0),South),((1,0),South),exLine]
 notSquare = [((0,1),East),((0,0),South),((1,0),South)]
 
+-- size, number of players
+newGame :: Int -> Int -> Game
+newGame x y 
+    |(x > 0 && y > 1) = ([], [], 1, y, x)
+    |otherwise = error (message1 ++ message2)
+    where message1 = 
+            if (x <= 0) 
+                then "Board size must be a positive integer. " 
+                else ""
+          message2 = 
+            if (y<=1) 
+                then "A game must have at least two players." 
+                else ""
+
 --story 2: call winner
 --only triggers when length legalMoves == 0
-callWinner :: Game -> Winner
-callWinner (_, filled, _, _, _) = if detectTie playerWins then Tied --deal with ties at some point
-                                  else Won $ snd (maximum playerWins)
+-- it returns 
+callWinner :: Game -> Maybe Winner
+callWinner (a, filled, b, c, d) = 
+    if (isFull (a, filled, b, c, d))
+            then if detectTie playerWins 
+                then Just Tied --deal with ties at some point
+                else Just (Won $ snd (maximum playerWins))
+            else Nothing
     where playerWins = winsPerPerson filled
+
+--check whether there are any more legal moves by checking whether all squares are filled.
+-- There are size^2 squares.
+isFull :: Game -> Bool
+isFull (_,claimedSquares,_,_,size) = ((length claimedSquares) == size^2)
 
 
 winsPerPerson :: [(Square, Player)] -> [(Int, Player)] 
