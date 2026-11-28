@@ -1,13 +1,9 @@
 module Show where
 import Game
+import Solve
 import Text.Read
 import Data.List
-
-readGame :: String -> Game
-readGame s =
-    case lines s of
-        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
-        _ -> error "[incoherent screaming]"
+import Data.Maybe
 
 showGame :: Game -> String
 showGame (lines, claimedSqs, currentPlayer, maxP, size) = 
@@ -24,6 +20,19 @@ loadGame :: FilePath -> IO Game
 loadGame ft = do
     content <- readFile ft
     return $ readGame content
+
+putBestMove :: Game -> IO ()
+putBestMove g = do
+    let moveToPrint = fromJust (bestMove g)
+    print moveToPrint
+
+--just story12_b.txt, no need to put "" around it or anything
+main :: IO ()
+main = do
+    putStr "Enter the name of the game file! "
+    gameFile <- getLine
+    gameToPrint <- loadGame gameFile
+    print $ bestMove gameToPrint
 
 
 --a is for a finished game
