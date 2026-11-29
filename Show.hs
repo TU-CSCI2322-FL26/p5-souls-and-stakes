@@ -1,6 +1,5 @@
 module Show where
 import Game
-import Solve
 import Text.Read
 import Data.List
 import Control.Exception (try, IOException)

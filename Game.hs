@@ -211,16 +211,12 @@ over :: Game -> Bool
 over = null . availableMoves
 
 
-availableMoves :: Game -> [Line]
-availableMoves g@(lines, _, _, _, _) = (legalMoves g) \\ lines
-
-
 --need it for both Solve and Show
-readGame :: String -> Game
-readGame s =
-    case lines s of
-        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
-        _ -> error "[incoherent screaming]"
+--readGame :: String -> Game
+--readGame s =
+--    case lines s of
+--        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
+--        _ -> error "[incoherent screaming]"
 
 --size of the game is a square, so 3x3 means we have squares (0,0) through (2,2)
 --so legal moves would be like ((0,0), East), ((0,0), South), etc; aka moves not owned by anyoneanyone
