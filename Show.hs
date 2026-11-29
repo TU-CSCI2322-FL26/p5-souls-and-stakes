@@ -57,6 +57,15 @@ loadGame fp = do
 
 --writeGame g fp = writeFile fp (showGame g)
 
+--just story12_b.txt, no need to put "" around it or anything
+--
+main :: IO ()
+main = do
+    putStr "Enter the name of the game file! "
+    gameFile <- getLine
+    gameToPrint <- loadGame gameFile
+    print $ bestMove gameToPrint
+    --
 --loadGame :: FilePath -> IO Game
 --loadGame ft = do
 --    content <- readFile ft
