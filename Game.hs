@@ -10,6 +10,7 @@ import Debug.Trace
 --lines in the game, mapping from a square to its player, current player, max players, square size
 type Game = ([Line], [(Square, Player)], Player, Int, Size)
 -- data Game = Game {lines :: [Line], squares :: [(Square, Player)]...}
+-- data Game = Game {lines :: [Line], squares :: [(Square, Player)]...}
 type Size = Int
 type Player = Int
 type Corner = (Int, Int)
@@ -209,6 +210,9 @@ availableMoves g@(lines, _, _, _, _) = (legalMoves g) \\ lines
 over :: Game -> Bool
 over = null . availableMoves
 
+
+availableMoves :: Game -> [Line]
+availableMoves g@(lines, _, _, _, _) = (legalMoves g) \\ lines
 
 --size of the game is a square, so 3x3 means we have squares (0,0) through (2,2)
 --so legal moves would be like ((0,0), East), ((0,0), South), etc; aka moves not owned by anyoneanyone
