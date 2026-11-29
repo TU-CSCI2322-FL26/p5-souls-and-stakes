@@ -1,6 +1,5 @@
 module Solve where
 import Game
-import Show
 import Data.List
 import Data.Maybe (mapMaybe)
 
