@@ -23,13 +23,15 @@ whoWillWin game@(_, _, player, _, _) =
 
 bestMove :: Game -> Maybe Line
 bestMove game@(_, _, player, _, _) =
-    case potentialMoves of
-        [] -> Nothing
-        _ -> Just (snd (head ( win ++ tie ++ potentialMoves)))
+    -- case potentialMoves of
+      case (lookup (Won player) potentialMoves, lookup Tied potentialMoves) of
+        (Nothing, Nothing) -> Nothing
+        (Nothing, Just move) -> Just move
+        (Just move, _) -> Just move
     where
         potentialMoves = [(w, m) | m <- availableMoves game, Right gamer' <- [makeMove game m], w <- [whoWillWin gamer']]
-        win = filter ((== Won player) . fst) potentialMoves
-        tie = filter ((== Tied) . fst) potentialMoves
+        -- win = filter ((== Won player) . fst) potentialMoves
+        -- tie = filter ((== Tied) . fst) potentialMoves
             
 
 --whoWillWin :: Game -> Winner
