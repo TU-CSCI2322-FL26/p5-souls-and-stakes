@@ -9,17 +9,17 @@ possibleGames gamer = [gamer' | move <-availableMoves gamer, Right gamer' <- [ma
 
 -- TODO Optimize this
 
-whoWillWin :: Game -> Maybe Winner
+whoWillWin :: Game -> Winner
 whoWillWin game@(_, _, player, _, _) =
     case callWinner game of
-        Just winner -> Just winner
-        Nothing -> choose (mapMaybe whoWillWin (possibleGames game))
+        Just winner -> winner
+        Nothing -> choose (map whoWillWin (possibleGames game))
     where 
-        choose [] = Nothing
+        choose [] = error "No possible games to evaluate"
         choose ending
-            | Won player `elem` ending = Just (Won player)
-            | Tied `elem` ending = Just Tied
-            | otherwise = Just (head ending)
+            | Won player `elem` ending = (Won player)
+            | Tied `elem` ending = Tied
+            | otherwise = (head ending)
 
 bestMove :: Game -> Maybe Line
 bestMove game@(_, _, player, _, _) =
@@ -27,7 +27,7 @@ bestMove game@(_, _, player, _, _) =
         [] -> Nothing
         _ -> Just (snd (head ( win ++ tie ++ potentialMoves)))
     where
-        potentialMoves = [(w, m) | m <- availableMoves game, Right gamer' <- [makeMove game m], Just w <- [whoWillWin gamer']]
+        potentialMoves = [(w, m) | m <- availableMoves game, Right gamer' <- [makeMove game m], w <- [whoWillWin gamer']]
         win = filter ((== Won player) . fst) potentialMoves
         tie = filter ((== Tied) . fst) potentialMoves
             
