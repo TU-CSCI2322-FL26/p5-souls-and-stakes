@@ -31,37 +31,21 @@ bestMove game@(_, _, player, _, _) =
         win = filter ((== Won player) . fst) potentialMoves
         tie = filter ((== Tied) . fst) potentialMoves
             
-
---whoWillWin :: Game -> Winner
---whoWillWin game@(lines, claimedSqs, player, maxP, size) =
---  case callWinner game of
---    Just winner -> winner
---    Nothing -> let possible = map whoWillWin (possibleGames game) 
---               in  if Won player `elem` possible then Won player
---                    else if Tied `elem` possible then Tied else Won ((player `mod` maxP) +1)
-
---bestMove :: Game -> Maybe Line
---bestMove game@(lines, claimedSqs, player, maxP, size) =
---  case availableMoves game of
---    [] -> Nothing
---    ms -> let possible = (map (\m -> (whoWillWin (makeMove game m), m)) ms)
---      in case lookup (Won player) possible of
---        Just l -> Just l
---        Nothing -> case lookup Tied possible of
---          Just l -> Just l
---          Nothing -> Just $ snd $ head possible
--- want to check winner first, then possible moves
-
---possibleGames :: Game -> [Game]
---possibleGames g@(lines, sqsP, p, maxp, size) = [makeMove g l | l <- availableMoves g]
-
---from the persepctive of p (currentPlayer)
--- evaluateGameState :: Game -> PlayerState
--- evaluateGameState g@(lines, sqsP, p, maxp, size)
---     | (fst currentPlayerStats) > (size*size `div` 2) = Winner --this checks if over half of the boxes have been won
---     | (length lines) == 2*size*size+2*size = Tied --this is the number of lines in a game
---     | otherwise = Ongoing
---         where currentPlayerStats = if length (winsPerPerson sqsP) > 0 then (winsPerPerson sqsP) !! (p-1) else (0,0)
+--_ is for cases where the game is not over (so callWinner returns Nothing)
+-- +1 if it's player one's turn, -1 otherwise (so player 2's turn)
+rateGame :: Game -> Rating
+rateGame g@(_, _, currentPlayer, _, size) =
+    case winSituation of
+        Just (Won 1) -> size*size*100
+        Just (Won 2) -> size*size*(-100)
+        Just Tied -> 0
+        _ -> case sort $ scores g of
+                 [(1,s1),(2,s2)] -> s1 - s2 + turnBonus
+                    where turnBonus
+                            | (currentPlayer == 1) = 1
+                            | otherwise = -1
+                 _ -> error "Not 2 players"
+    where winSituation = callWinner g
 
 
 testGameC :: Game

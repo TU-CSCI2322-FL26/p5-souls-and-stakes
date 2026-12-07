@@ -16,6 +16,8 @@ type Player = Int
 type Corner = (Int, Int)
 type Square = Corner --top left corner
 type Line = (Corner, Direction)
+type Rating = Int
+
 data Direction = East | South deriving (Read, Show, Eq)
 --refractor player to account for this
 -- data PlayerState = Winner | Tied | Ongoing deriving (Read, Show, Eq)
@@ -79,38 +81,6 @@ callWinner game
       scoreList = scores game
       maxScore = maximum (map snd scoreList)
       lead = [player | (player, score) <- scoreList, score == maxScore]
-
-
---callWinner :: Game -> Maybe Winner
---callWinner (a, filled, b, c, d) = 
-  --  if (isFull (a, filled, b, c, d))
-    --        then if detectTie playerWins 
-      --          then Just Tied --deal with ties at some point
-        --        else Just (Won $ snd (maximum playerWins))
-          --  else Nothing
-  --  where playerWins = winsPerPerson filled
-
-
---check whether there are any more legal moves by checking whether all squares are filled.
--- There are size^2 squares.
---isFull :: Game -> Bool
---isFull (_,claimedSquares,_,_,size) = ((length claimedSquares) == size^2)
-
-
---winsPerPerson :: [(Square, Player)] -> [(Int, Player)] 
---winsPerPerson claimed = map personToSquares playerList
---    where playerList = nub [p | (_, p) <- claimed]
- --         personToSquares x = (length [sq | (sq, pl) <- claimed, pl == x], x)
-
-
-
-
-    
--- Deal with ties
--- Possibly make this a list of winners (who's tied for first)
---detectTie :: [(Int, Player)] -> Bool
---detectTie lst = length (filter (==bestScore) [x | (x, _) <- lst]) > 1
---    where bestScore = fst (maximum lst)
 
 
 
@@ -210,13 +180,6 @@ availableMoves g@(lines, _, _, _, _) = (legalMoves g) \\ lines
 over :: Game -> Bool
 over = null . availableMoves
 
-
---need it for both Solve and Show
---readGame :: String -> Game
---readGame s =
---    case lines s of
---        [lines, claimedSqs, currentPlayer, maxP, size] -> (read lines, read claimedSqs, read currentPlayer, read maxP, read size)
---        _ -> error "[incoherent screaming]"
 
 --size of the game is a square, so 3x3 means we have squares (0,0) through (2,2)
 --so legal moves would be like ((0,0), East), ((0,0), South), etc; aka moves not owned by anyoneanyone

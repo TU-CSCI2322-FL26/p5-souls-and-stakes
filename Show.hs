@@ -1,8 +1,11 @@
 module Show where
 import Game
+import BoundedDepth
 import Text.Read
 import Data.List
 import Control.Exception (try, IOException)
+--
+
 
 readGame :: String -> Either String Game
 readGame s = 
@@ -59,17 +62,33 @@ loadGame fp = do
 
 --just story12_b.txt, no need to put "" around it or anything
 --
---main :: IO ()
---main = do
---    putStr "Enter the name of the game file! "
---    gameFile <- getLine
---    gameToPrint <- loadGame gameFile
---    print $ bestMove gameToPrint
---    --
---loadGame :: FilePath -> IO Game
---loadGame ft = do
---    content <- readFile ft
---    return $ readGame content
+
+{-
+main :: IO ()
+main = 
+  do args <- getArgs
+     let (flags, inputs, errors) = getOpt Permute options args
+     dispatch flags inputs errors
+
+dispatch flags inputs errors 
+     |  Help `elem` flags 
+     || not (null errors)       = printHelp errors
+     |  PrintModel `elem` flags = printModel flags inputs 
+     | otherwise                = tellFortune flags inputs -}
+
+{-
+main :: IO ()
+main = do
+    putStr "Enter the name of the game file! "
+    gameFile <- getLine
+    gameToPrint <- loadGame gameFile
+    print $ bestMove gameToPrint
+
+
+loadGame :: FilePath -> IO Game
+loadGame ft = do
+    content <- readFile ft
+    return $ readGame content-}
 
 
 --a is for a finished game
