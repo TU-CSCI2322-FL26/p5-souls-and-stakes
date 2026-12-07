@@ -9,27 +9,29 @@ possibleGames gamer = [gamer' | move <-availableMoves gamer, Right gamer' <- [ma
 
 -- TODO Optimize this
 
-whoWillWin :: Game -> Maybe Winner
+whoWillWin :: Game -> Winner
 whoWillWin game@(_, _, player, _, _) =
     case callWinner game of
-        Just winner -> Just winner
-        Nothing -> choose (mapMaybe whoWillWin (possibleGames game))
+        Just winner -> winner
+        Nothing -> choose (map whoWillWin (possibleGames game))
     where 
-        choose [] = Nothing
+        choose [] = error "No possible games to evaluate"
         choose ending
-            | Won player `elem` ending = Just (Won player)
-            | Tied `elem` ending = Just Tied
-            | otherwise = Just (head ending)
+            | Won player `elem` ending = (Won player)
+            | Tied `elem` ending = Tied
+            | otherwise = (head ending)
 
 bestMove :: Game -> Maybe Line
 bestMove game@(_, _, player, _, _) =
-    case potentialMoves of
-        [] -> Nothing
-        _ -> Just (snd (head ( win ++ tie ++ potentialMoves)))
+    -- case potentialMoves of
+      case (lookup (Won player) potentialMoves, lookup Tied potentialMoves) of
+        (Nothing, Nothing) -> Nothing
+        (Nothing, Just move) -> Just move
+        (Just move, _) -> Just move
     where
-        potentialMoves = [(w, m) | m <- availableMoves game, Right gamer' <- [makeMove game m], Just w <- [whoWillWin gamer']]
-        win = filter ((== Won player) . fst) potentialMoves
-        tie = filter ((== Tied) . fst) potentialMoves
+        potentialMoves = [(w, m) | m <- availableMoves game, Right gamer' <- [makeMove game m], w <- [whoWillWin gamer']]
+        -- win = filter ((== Won player) . fst) potentialMoves
+        -- tie = filter ((== Tied) . fst) potentialMoves
             
 --_ is for cases where the game is not over (so callWinner returns Nothing)
 -- +1 if it's player one's turn, -1 otherwise (so player 2's turn)
