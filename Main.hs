@@ -8,11 +8,12 @@ import System.Console.GetOpt
 import System.Environment
 import System.Exit
 
-data Flag = Winner | Depth String | Help deriving (Eq, Show)
+data Flag = Winner | Depth String | Move String | Help deriving (Eq, Show)
 
 options :: [OptDescr Flag]
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, without cutoff depth."
           , Option ['d'] ["depth"] (ReqArg Depth "<num>") "Specify <num> as the cutoff depth for the program."
+          , Option ['m'] ["move"] (NoArg Move "<move>") "Make <move> and print the resulting board state."
           , Option ['h'] ["help"] (NoArg Help) "Prints usage information and exits out of the program."
           ]
 
