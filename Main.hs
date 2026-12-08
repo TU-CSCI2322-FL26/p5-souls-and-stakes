@@ -46,7 +46,7 @@ dispatch flags inputs errors
     | (length inputs /= 1) = printHelp ["ERROR!!! Single file expected."]
     | Winner `elem` flags = printWinner flags fileName
     | any isDepthFlag flags = printDepth flags fileName
-    | any isMoveFlags flags = printMove flags fileName
+    | any isMoveFlag flags = printMove flags fileName
     | otherwise = printDefault fileName
     where [fileName] = inputs
 
@@ -77,9 +77,10 @@ printMove flags gf = do
     gameFile <- loadGame gf
     case gameFile of
         Left err -> putStrLn $ "ERROR!!! " ++ err
-        Right gameFile -> print case (makeMove gameFile (getMove flags)) of
-          Left err -> err
-          Right game -> game
+        Right gameFile -> case (makeMove gameFile (case getMove flags of
+            ((x, y), dir) -> ((x-1, y-1), dir))) of
+          Left err -> print err
+          Right game -> print game
 
 printDefault :: FilePath -> IO ()
 printDefault gf = do
