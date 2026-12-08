@@ -26,6 +26,9 @@ isMoveFlag :: Flag -> Bool
 isMoveFlag (Move _) = True
 isMoveFlag _ = False
 
+getMove :: [Flag] -> Line
+getMove flags = read (last [s | Move s <- flags])
+
 --reads as an int
 getDepth :: [Flag] -> Int
 getDepth flags = read (last [s | Depth s <- flags])
@@ -74,7 +77,9 @@ printMove flags gf = do
     gameFile <- loadGame gf
     case gameFile of
         Left err -> putStrLn $ "ERROR!!! " ++ err
-        Right gameFile ->
+        Right gameFile -> print case (makeMove gameFile (getMove flags)) of
+          Left err -> err
+          Right game -> game
 
 printDefault :: FilePath -> IO ()
 printDefault gf = do
