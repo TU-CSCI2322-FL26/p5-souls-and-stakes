@@ -8,13 +8,14 @@ import System.Console.GetOpt
 import System.Environment
 import System.Exit
 
-data Flag = Winner | Depth String | Move String | Help deriving (Eq, Show)
+data Flag = Winner | Depth String | Move String | Help | Verbose deriving (Eq, Show)
 
 options :: [OptDescr Flag]
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, without cutoff depth."
           , Option ['d'] ["depth"] (ReqArg Depth "<num>") "Specify <num> as the cutoff depth for the program."
           , Option ['m'] ["move"] (ReqArg Move "<move>") "Make <move> and print the resulting board state."
           , Option ['h'] ["help"] (NoArg Help) "Prints usage information and exits out of the program."
+          , Option ['v'] ["verbose"] (NoArg Verbose) "Prints out the best move and its description"
           ]
 
 
@@ -43,7 +44,8 @@ dispatch flags inputs errors
     | (length inputs /= 1) = printHelp ["ERROR!!! Single file expected."]
     | Winner `elem` flags = printWinner flags fileName
     | any isDepthFlag flags = printDepth flags fileName
-    | any isMoveFlags flags = printMove flags fileName
+    | any isMoveFlag flags = printMove flags fileName
+    | Verbose `elem` flags = printVerbose fileName
     | otherwise = printDefault fileName
     where [fileName] = inputs
 
@@ -71,10 +73,35 @@ printDepth flags gf = do
 
 printMove :: [Flag] -> FilePath -> IO ()
 printMove flags gf = do
+    putStrLn $ "im nightmare freddy and im in your bed im nightmare freddy and im in your head"
+
+{-ok so note: a lot of moves get rated as bad moves because theyre -1. this is because theres a -1 penalty when you
+don't perserve your turn, which you simply can't do with sparse dots (eg. in the beginning). so yeah!
+-}
+printVerbose :: FilePath -> IO ()
+printVerbose gf = do
     gameFile <- loadGame gf
     case gameFile of
         Left err -> putStrLn $ "ERROR!!! " ++ err
-        Right gameFile ->
+        Right game ->
+            case bestMove game of
+                Nothing -> putStrLn "NO VALID MOVES!!!"
+                Just topMove -> putStrLn $ show topMove ++ " (" ++ rateMove game topMove ++ ")"
+
+rateMove :: Game -> Line -> String
+rateMove game@(_, _, _, _, size) line = case (game `makeMove` line) of
+                        Left err -> "ERROR!!! " ++ (show err)
+                        Right newGame -> auxLabel (rateGame newGame)
+                        where winScore  = size * size * 100
+                              loseScore = size * size * (-100)
+
+                              auxLabel score
+                                  | score == winScore = "Winning Move :D"
+                                  | score == loseScore = "Losing Move :C"
+                                  | (score == 1) = "Good Move :)"
+                                  | (score == (-1)) = "Bad Move :("
+                                  | otherwise = "Neutral Move :|"
+
 
 printDefault :: FilePath -> IO ()
 printDefault gf = do

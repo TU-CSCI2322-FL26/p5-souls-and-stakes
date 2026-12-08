@@ -36,19 +36,19 @@ whoMightWinGood g@(lines, _, currentPlayer, _, size) cutOff
               | cutOff <= 0 = rateGame newG
               | otherwise   = fst (whoMightWinGood newG (cutOff - 1))
 
-maximize :: Ord a => [(a, b)] -> (a, b)
+maximize :: (Ord a, Num a) => [(a, b)] -> (a, b)
 maximize [] = error "cannot have a maximum in an empty list"
 maximize [x] = x
-maximize (x:xs) = if (fst x >= size * size * 100)
+maximize (x:xs) = if (fst x >= 100)
     then x
     else
         if fst x >= fst curr then x else curr
         where curr = maximize xs
 
-minimize :: Ord a => [(a, b)] -> (a, b)
+minimize :: (Ord a, Num a) => [(a, b)] -> (a, b)
 minimize [] = error "cannot have a minimum in an empty list"
 minimize [x] = x
-minimize (x:xs) = if (fst x <= size * size * -100)
+minimize (x:xs) = if (fst x <= (-100)) --add size back later
     then x
     else
         if fst x <= fst curr then x else curr
