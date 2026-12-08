@@ -20,9 +20,13 @@ import Data.Maybe
 --basic recursive structure: 
 interactiveTurns :: Game -> Game 
 interactiveTurns game = undefined
--- interactiveTurns game = 
---  do 
---      prettyPrint game
+
+{-
+interactiveTurns game = 
+  do 
+    prettyPrint game
+    move -> get
+-}
 
 
 

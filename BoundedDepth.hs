@@ -25,8 +25,8 @@ rateGame g@(_, _, currentPlayer, _, size) =
 whoMightWinGood :: Game -> Int -> (Rating, Maybe Line)
 whoMightWinGood g@(lines, _, currentPlayer, _, size) cutOff
     | (null possibleMoves) || (callWinner g /= Nothing) = (rateGame g, Nothing) --no more moves or has a decided winner
-    | (currentPlayer == 1) = maximize scoredMoves
-    | otherwise = minimize scoredMoves
+    | (currentPlayer == 1) = maximize scoredMoves size
+    | otherwise = minimize scoredMoves size
     where possibleMoves = availableMoves g
           scoredMoves = [(score (nextG move), Just move) | move <- possibleMoves]
           nextG move = case makeMove g move of
@@ -36,20 +36,20 @@ whoMightWinGood g@(lines, _, currentPlayer, _, size) cutOff
               | cutOff <= 0 = rateGame newG
               | otherwise   = fst (whoMightWinGood newG (cutOff - 1))
 
-maximize :: (Ord a, Num a) => [(a, b)] -> (a, b)
-maximize [] = error "cannot have a maximum in an empty list"
-maximize [x] = x
-maximize (x:xs) = if (fst x >= 100)
+maximize :: (Num a, Ord a) => [(a, b)] -> a -> (a, b)
+maximize [] _ = error "cannot have a maximum in an empty list"
+maximize [x] _ = x
+maximize (x:xs) size = if (fst x >= size * size * 100)
     then x
     else
         if fst x >= fst curr then x else curr
-        where curr = maximize xs
+        where curr = maximize xs size
 
-minimize :: (Ord a, Num a) => [(a, b)] -> (a, b)
-minimize [] = error "cannot have a minimum in an empty list"
-minimize [x] = x
-minimize (x:xs) = if (fst x <= (-100)) --add size back later
+minimize :: (Num a, Ord a) => [(a, b)] -> a -> (a, b)
+minimize [] _ = error "cannot have a minimum in an empty list"
+minimize [x] _ = x
+minimize (x:xs) size = if (fst x <= size * size * (-100))
     then x
     else
         if fst x <= fst curr then x else curr
-        where curr = minimize xs
+        where curr = minimize xs size
