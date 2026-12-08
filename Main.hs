@@ -27,6 +27,9 @@ isMoveFlag :: Flag -> Bool
 isMoveFlag (Move _) = True
 isMoveFlag _ = False
 
+getMove :: [Flag] -> Line
+getMove flags = read (last [s | Move s <- flags])
+
 --reads as an int
 getDepth :: [Flag] -> Int
 getDepth flags = read (last [s | Depth s <- flags])
@@ -73,7 +76,13 @@ printDepth flags gf = do
 
 printMove :: [Flag] -> FilePath -> IO ()
 printMove flags gf = do
-    putStrLn $ "im nightmare freddy and im in your bed im nightmare freddy and im in your head"
+    gameFile <- loadGame gf
+    case gameFile of
+        Left err -> putStrLn $ "ERROR!!! " ++ err
+        Right gameFile -> case (makeMove gameFile (case getMove flags of
+            ((x, y), dir) -> ((x-1, y-1), dir))) of
+          Left err -> print err
+          Right game -> print game
 
 {-ok so note: a lot of moves get rated as bad moves because theyre -1. this is because theres a -1 penalty when you
 don't perserve your turn, which you simply can't do with sparse dots (eg. in the beginning). so yeah!
