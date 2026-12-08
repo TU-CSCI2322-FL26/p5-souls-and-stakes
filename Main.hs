@@ -13,7 +13,7 @@ data Flag = Winner | Depth String | Move String | Help deriving (Eq, Show)
 options :: [OptDescr Flag]
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, without cutoff depth."
           , Option ['d'] ["depth"] (ReqArg Depth "<num>") "Specify <num> as the cutoff depth for the program."
-          , Option ['m'] ["move"] (NoArg Move "<move>") "Make <move> and print the resulting board state."
+          , Option ['m'] ["move"] (ReqArg Move "<move>") "Make <move> and print the resulting board state."
           , Option ['h'] ["help"] (NoArg Help) "Prints usage information and exits out of the program."
           ]
 
@@ -21,6 +21,10 @@ options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, wi
 isDepthFlag :: Flag -> Bool
 isDepthFlag (Depth _) = True
 isDepthFlag _ = False
+
+isMoveFlag :: Flag -> Bool
+isMoveFlag (Move _) = True
+isMoveFlag _ = False
 
 --reads as an int
 getDepth :: [Flag] -> Int
@@ -39,6 +43,7 @@ dispatch flags inputs errors
     | (length inputs /= 1) = printHelp ["ERROR!!! Single file expected."]
     | Winner `elem` flags = printWinner flags fileName
     | any isDepthFlag flags = printDepth flags fileName
+    | any isMoveFlags flags = printMove flags fileName
     | otherwise = printDefault fileName
     where [fileName] = inputs
 
@@ -63,6 +68,13 @@ printDepth flags gf = do
                 Just move -> print move
                 Nothing   -> putStrLn "No moves to perform!"
     where depth = getDepth flags
+
+printMove :: [Flag] -> FilePath -> IO ()
+printMove flags gf = do
+    gameFile <- loadGame gf
+    case gameFile of
+        Left err -> putStrLn $ "ERROR!!! " ++ err
+        Right gameFile ->
 
 printDefault :: FilePath -> IO ()
 printDefault gf = do
