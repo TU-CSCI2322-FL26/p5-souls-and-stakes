@@ -25,7 +25,7 @@ interactiveTurns game = undefined
 interactiveTurns game = 
   do 
     prettyPrint game
-    move -> get
+    move -> getStr move -- figure this out with flags
 -}
 
 
