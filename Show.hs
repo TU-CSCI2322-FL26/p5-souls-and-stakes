@@ -94,3 +94,8 @@ loadGame ft = do
 --a is for a finished game
 --b is two moves away from a win; 1 can either tie or lose
 --c & d are six moves away but that's just how it goes
+
+--story 20:
+--e is a 3x3. player 2 can trigger a chain reaction of square claims with ((1,0),East)
+--f plays a losing move at depth of 1-3 and a win at depth 4+
+--g is early game
