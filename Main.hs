@@ -107,7 +107,7 @@ printVerbose gf = do
                 Nothing -> putStrLn "NO VALID MOVES!!!"
                 Just topMove -> putStrLn $ show topMove ++ " (" ++ rateMove game topMove ++ ")"
 
-printInteractive :: FilePath -> IO() -- printeractive
+-- printInteractive :: FilePath -> IO() -- printeractive
 {- printInteractive gf = 
     do  
         gameFile <- loadGame gf
@@ -122,8 +122,6 @@ printInteractive :: FilePath -> IO() -- printeractive
                                 prettyPrint game -}
     -- how can we recursively call printMove while recieving consecutive moves as flags? 
     -- also, I want to pretty print because it makes playing much easier
-
-printInteractive gf =
 
 
 rateMove :: Game -> Line -> String
@@ -146,4 +144,4 @@ printDefault gf = do
     gameFile <- loadGame gf
     case gameFile of
         Left err -> putStrLn $ "ERROR!!! " ++ err
-        Right gameFile -> print (snd $ whoMightWinGood gameFile 5) --5 feels reasonable
+        Right gameFile -> print (snd $ whoMightWinGood gameFile 4) --4 feels reasonable
