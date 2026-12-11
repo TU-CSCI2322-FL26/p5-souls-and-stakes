@@ -7,8 +7,9 @@ import Control.Monad (when)
 import System.Console.GetOpt
 import System.Environment
 import System.Exit
+import PrettyPrint
 
-data Flag = Winner | Depth String | Move String | Help | Verbose deriving (Eq, Show)
+data Flag = Winner | Depth String | Move String | Help | Verbose | Interactive deriving (Eq, Show)
 
 options :: [OptDescr Flag]
 options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, without cutoff depth."
@@ -16,6 +17,7 @@ options = [ Option ['w'] ["winner"] (NoArg Winner) "Prints out the best move, wi
           , Option ['m'] ["move"] (ReqArg Move "<move>") "Make <move> and print the resulting board state."
           , Option ['h'] ["help"] (NoArg Help) "Prints usage information and exits out of the program."
           , Option ['v'] ["verbose"] (NoArg Verbose) "Prints out the best move and its description"
+          , Option ['i'] ["interactive"] (NoArg Interactive) "Play against the computer."
           ]
 
 
@@ -27,8 +29,15 @@ isMoveFlag :: Flag -> Bool
 isMoveFlag (Move _) = True
 isMoveFlag _ = False
 
+--isInteractiveFlag :: Flag -> Bool
+--isInteractiveFlag (Interactive _) = True
+--isInteractiveFlag _ = False
+
 getMove :: [Flag] -> Line
 getMove flags = read (last [s | Move s <- flags])
+
+--getInteractive :: [Flag] -> Int
+--getInteractive flags = read (last [s | Interactive s <- flags])
 
 --reads as an int
 getDepth :: [Flag] -> Int
@@ -75,14 +84,15 @@ printDepth flags gf = do
     where depth = getDepth flags
 
 printMove :: [Flag] -> FilePath -> IO ()
-printMove flags gf = do
+printMove flags gf = do 
     gameFile <- loadGame gf
     case gameFile of
         Left err -> putStrLn $ "ERROR!!! " ++ err
         Right gameFile -> case (makeMove gameFile (case getMove flags of
             ((x, y), dir) -> ((x-1, y-1), dir))) of
           Left err -> print err
-          Right game -> print game
+          Right game -> print (show game ++ "\n" ++ prettyString game)
+                        
 
 {-ok so note: a lot of moves get rated as bad moves because theyre -1. this is because theres a -1 penalty when you
 don't perserve your turn, which you simply can't do with sparse dots (eg. in the beginning). so yeah!
@@ -97,11 +107,23 @@ printVerbose gf = do
                 Nothing -> putStrLn "NO VALID MOVES!!!"
                 Just topMove -> putStrLn $ show topMove ++ " (" ++ rateMove game topMove ++ ")"
 
-printInteractive :: [Flag] -> FilePath -> IO() -- printeractive
-printInteractive flags gf = 
-    do  printMove flags gf 
+printInteractive :: FilePath -> IO() -- printeractive
+{- printInteractive gf = 
+    do  
+        gameFile <- loadGame gf
+        args <- getArgs 
+        let (flags, inputs, errors) = getOpt Permute options args
+        case gameFile of
+            Left err -> putStrLn $ "ERROR!!! " ++ err
+            Right gameFile -> case (makeMove gameFile (case getMove flags of 
+                    ((x, y), dir) -> ((x-1, y-1), dir))) of
+                Left err -> print err
+                Right game -> 
+                                prettyPrint game -}
     -- how can we recursively call printMove while recieving consecutive moves as flags? 
     -- also, I want to pretty print because it makes playing much easier
+
+printInteractive gf =
 
 
 rateMove :: Game -> Line -> String
